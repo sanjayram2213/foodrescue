@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Add Donation{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width:760px;">
+  <a href="{{ url_for('donor.dashboard') }}" class="btn btn-sm btn-outline-secondary mb-3"><i class="bi bi-arrow-left me-1"></i>Back to Dashboard</a>
+  <div class="card border-0 shadow-sm rounded-4">
+    <div class="card-body p-4 p-md-5">
+      <h4 class="fw-bold mb-1"><i class="bi bi-gift text-success me-2"></i>Post a Food Donation</h4>
+      <p class="text-muted small mb-4">Fill in the details below. All fields marked * are required.</p>
+
+      <div class="alert alert-info small py-2">
+        <i class="bi bi-shield-check me-1"></i>
+        <strong>Food Safety Notice:</strong> By submitting this donation you confirm that the food is safe, properly stored, and labelled with accurate allergen information. FoodRescue does not certify food safety.
+      </div>
+
+      <form method="POST" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="row g-3">
+          <div class="col-md-7">
+            <label class="form-label fw-semibold">Food Name *</label>
+            {{ form.food_name(class="form-control" + (" is-invalid" if form.food_name.errors else ""), placeholder="e.g. Vegetable Biryani") }}
+            {% for e in form.food_name.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-5">
+            <label class="form-label fw-semibold">Category *</label>
+            {{ form.category(class="form-select" + (" is-invalid" if form.category.errors else "")) }}
+            {% for e in form.category.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Quantity (kg) *</label>
+            {{ form.quantity_kg(class="form-control" + (" is-invalid" if form.quantity_kg.errors else ""), placeholder="e.g. 10.5") }}
+            {% for e in form.quantity_kg.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Meal Portions *</label>
+            {{ form.meal_portions(class="form-control" + (" is-invalid" if form.meal_portions.errors else ""), placeholder="e.g. 50") }}
+            {% for e in form.meal_portions.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Allergens</label>
+            {{ form.allergens(class="form-control", placeholder="e.g. Nuts, Gluten or None") }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Preparation Date &amp; Time *</label>
+            {{ form.preparation_time(class="form-control" + (" is-invalid" if form.preparation_time.errors else "")) }}
+            {% for e in form.preparation_time.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Pickup Deadline *</label>
+            {{ form.pickup_deadline(class="form-control" + (" is-invalid" if form.pickup_deadline.errors else "")) }}
+            {% for e in form.pickup_deadline.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-8">
+            <label class="form-label fw-semibold">Pickup Location / Address *</label>
+            {{ form.pickup_location(class="form-control" + (" is-invalid" if form.pickup_location.errors else ""), placeholder="Full address for pickup") }}
+            {% for e in form.pickup_location.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">City *</label>
+            {{ form.city(class="form-control" + (" is-invalid" if form.city.errors else "")) }}
+            {% for e in form.city.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">Additional Notes</label>
+            {{ form.description(class="form-control", rows=3, placeholder="Any other relevant information...") }}
+          </div>
+          <div class="col-12">
+            <div class="form-check form-switch">
+              {{ form.is_urgent(class="form-check-input") }}
+              <label class="form-check-label fw-semibold text-danger" for="is_urgent">
+                <i class="bi bi-exclamation-triangle me-1"></i>Mark as Urgent (pickup needed ASAP)
+              </label>
+            </div>
+          </div>
+          <div class="col-12 mt-2">
+            {{ form.submit(class="btn btn-success px-5 fw-bold") }}
+            <a href="{{ url_for('donor.dashboard') }}" class="btn btn-outline-secondary ms-2">Cancel</a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

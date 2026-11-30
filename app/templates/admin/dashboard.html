@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 px-4">
+  <div class="row">
+    <!-- Sidebar -->
+    <div class="col-lg-2 mb-4">
+      <div class="sidebar-nav card border-0 shadow-sm rounded-4 p-3">
+        <div class="text-center mb-3">
+          <div class="avatar-circle bg-danger text-white mx-auto mb-2">A</div>
+          <div class="fw-bold small">Admin</div>
+          <span class="badge bg-danger-subtle text-danger">Administrator</span>
+        </div>
+        <nav class="nav flex-column gap-1">
+          <a class="nav-link active" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-shield-check me-2"></i>Dashboard</a>
+          <a class="nav-link" href="{{ url_for('admin.users') }}"><i class="bi bi-people me-2"></i>Users</a>
+          <a class="nav-link" href="{{ url_for('admin.donations') }}"><i class="bi bi-gift me-2"></i>Donations</a>
+          <a class="nav-link" href="{{ url_for('admin.issues') }}"><i class="bi bi-flag me-2"></i>Issues {% if open_issues > 0 %}<span class="badge bg-danger ms-1">{{ open_issues }}</span>{% endif %}</a>
+          <a class="nav-link" href="{{ url_for('admin.analytics') }}"><i class="bi bi-bar-chart me-2"></i>Analytics</a>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Main -->
+    <div class="col-lg-10">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h4 class="fw-bold mb-0">Admin Dashboard</h4>
+          <p class="text-muted small mb-0">Platform overview and management</p>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-4 col-lg-2">
+          <div class="stat-card border-0 shadow-sm rounded-4 p-3 bg-white text-center">
+            <div class="fs-2 fw-bold text-success">{{ total_donations }}</div>
+            <div class="text-muted small">Total Donations</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+          <div class="stat-card border-0 shadow-sm rounded-4 p-3 bg-white text-center">
+            <div class="fs-2 fw-bold text-primary">{{ total_meals }}</div>
+            <div class="text-muted small">Meals Distributed</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+          <div class="stat-card border-0 shadow-sm rounded-4 p-3 bg-white text-center">
+            <div class="fs-2 fw-bold text-success">{{ completed_donations }}</div>
+            <div class="text-muted small">Completed</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+          <div class="stat-card border-0 shadow-sm rounded-4 p-3 bg-white text-center">
+            <div class="fs-2 fw-bold text-warning">{{ available_donations }}</div>
+            <div class="text-muted small">Available</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+          <div class="stat-card border-0 shadow-sm rounded-4 p-3 bg-white text-center">
+            <div class="fs-2 fw-bold text-info">{{ total_users }}</div>
+            <div class="text-muted small">Total Users</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+          <div class="stat-card border-0 shadow-sm rounded-4 p-3 bg-white text-center">
+            <div class="fs-2 fw-bold text-{{ 'danger' if pending_ngos > 0 else 'secondary' }}">{{ pending_ngos }}</div>
+            <div class="text-muted small">NGOs Pending</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Completion Rate + Status Chart -->
+      <div class="row g-4 mb-4">
+        <div class="col-md-4">
+          <div class="card border-0 shadow-sm rounded-4 h-100 p-4 text-center">
+            <h6 class="text-muted mb-3">Donation Completion Rate</h6>
+            <canvas id="completionGauge" width="180" height="180" style="max-width:180px;margin:auto;"></canvas>
+            <div class="fs-2 fw-bold text-success mt-2">{{ completion_rate }}%</div>
+          </div>
+        </div>
+        <div class="col-md-8">
+          <div class="card border-0 shadow-sm rounded-4 h-100 p-4">
+            <h6 class="text-muted mb-3">Donations by Status</h6>
+            <canvas id="statusChart" height="140"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="row g-4">
+        <div class="col-md-6">
+          <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-header bg-light fw-bold rounded-top-4">Recent Donations</div>
+            <div class="list-group list-group-flush">
+              {% for d in recent_donations %}
+              <div class="list-group-item small">
+                <div class="d-flex justify-content-between">
+                  <span class="fw-semibold">{{ d.food_name }}</span>
+                  <span class="badge bg-secondary-subtle text-secondary">{{ d.status }}</span>
+                </div>
+                <div class="text-muted">{{ d.donor.name }} · {{ d.city }} · {{ d.created_at.strftime('%d %b %Y') }}</div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-header bg-light fw-bold rounded-top-4">Recent Requests</div>
+            <div class="list-group list-group-flush">
+              {% for r in recent_requests %}
+              <div class="list-group-item small">
+                <div class="d-flex justify-content-between">
+                  <span class="fw-semibold">{{ r.donation.food_name }}</span>
+                  <span class="badge bg-{{ 'warning' if r.status=='pending' else ('success' if r.status=='approved' else 'secondary') }}-subtle text-{{ 'warning' if r.status=='pending' else 'success' }}">{{ r.status }}</span>
+                </div>
+                <div class="text-muted">{{ r.ngo_user.name }} · {{ r.created_at.strftime('%d %b %Y') }}</div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const statusLabels = {{ status_labels | tojson }};
+const statusCounts = {{ status_counts | tojson }};
+
+new Chart(document.getElementById('statusChart'), {
+  type: 'bar',
+  data: {
+    labels: statusLabels.map(l => l.charAt(0).toUpperCase() + l.slice(1)),
+    datasets: [{
+      label: 'Donations',
+      data: statusCounts,
+      backgroundColor: ['#198754','#ffc107','#0d6efd','#6c757d','#dc3545'],
+      borderRadius: 6,
+    }]
+  },
+  options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+});
+
+new Chart(document.getElementById('completionGauge'), {
+  type: 'doughnut',
+  data: {
+    datasets: [{
+      data: [{{ completion_rate }}, {{ 100 - completion_rate }}],
+      backgroundColor: ['#198754','#e9ecef'],
+      borderWidth: 0,
+    }]
+  },
+  options: { cutout: '75%', plugins: { legend: { display: false }, tooltip: { enabled: false } } }
+});
+</script>
+{% endblock %}

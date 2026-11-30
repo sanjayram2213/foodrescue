@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-body p-4 p-md-5">
+          <div class="text-center mb-4">
+            <i class="bi bi-leaf-fill text-success fs-1"></i>
+            <h3 class="fw-bold mt-2">Create Your Account</h3>
+            <p class="text-muted">Join FoodRescue and help reduce food waste</p>
+          </div>
+          <form method="POST" novalidate>
+            {{ form.hidden_tag() }}
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">{{ form.name.label.text }}</label>
+                {{ form.name(class="form-control" + (" is-invalid" if form.name.errors else "")) }}
+                {% for e in form.name.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">{{ form.email.label.text }}</label>
+                {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), type="email") }}
+                {% for e in form.email.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">{{ form.phone.label.text }}</label>
+                {{ form.phone(class="form-control") }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">{{ form.city.label.text }}</label>
+                {{ form.city(class="form-control" + (" is-invalid" if form.city.errors else "")) }}
+                {% for e in form.city.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-semibold">{{ form.address.label.text }}</label>
+                {{ form.address(class="form-control") }}
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-semibold">{{ form.role.label.text }}</label>
+                {{ form.role(class="form-select" + (" is-invalid" if form.role.errors else ""), id="roleSelect") }}
+                {% for e in form.role.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">{{ form.org_name.label.text }}</label>
+                {{ form.org_name(class="form-control") }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">{{ form.org_type.label.text }}</label>
+                {{ form.org_type(class="form-control", placeholder="e.g. Restaurant, NGO, Hotel") }}
+              </div>
+              <div class="col-md-6" id="capacityField">
+                <label class="form-label fw-semibold">{{ form.capacity.label.text }}</label>
+                {{ form.capacity(class="form-control", placeholder="e.g. 200") }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">{{ form.registration_number.label.text }}</label>
+                {{ form.registration_number(class="form-control") }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">{{ form.password.label.text }}</label>
+                {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else "")) }}
+                {% for e in form.password.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">{{ form.confirm_password.label.text }}</label>
+                {{ form.confirm_password(class="form-control" + (" is-invalid" if form.confirm_password.errors else "")) }}
+                {% for e in form.confirm_password.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+              </div>
+              <div class="col-12 mt-3">
+                {{ form.submit(class="btn btn-success w-100 py-2 fw-bold") }}
+              </div>
+            </div>
+          </form>
+          <p class="text-center text-muted mt-3 mb-0">Already have an account? <a href="{{ url_for('auth.login') }}" class="text-success fw-semibold">Sign In</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const roleSelect = document.getElementById('roleSelect');
+  const capField = document.getElementById('capacityField');
+  function toggleCapacity() {
+    capField.style.display = roleSelect.value === 'ngo' ? '' : 'none';
+  }
+  roleSelect.addEventListener('change', toggleCapacity);
+  toggleCapacity();
+</script>
+{% endblock %}

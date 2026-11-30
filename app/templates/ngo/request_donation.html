@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Request Donation{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width:640px;">
+  <a href="{{ url_for('ngo.browse') }}" class="btn btn-sm btn-outline-secondary mb-3"><i class="bi bi-arrow-left me-1"></i>Back to Browse</a>
+  <div class="card border-0 shadow-sm rounded-4">
+    <div class="card-header bg-success text-white rounded-top-4 fw-bold">
+      <i class="bi bi-gift me-2"></i>{{ donation.food_name }}
+    </div>
+    <div class="card-body">
+      <div class="alert alert-info small mb-3">
+        <i class="bi bi-shield-check me-1"></i>
+        <strong>Food Safety Reminder:</strong> Always verify food quality and safety before distributing. FoodRescue does not certify food as safe.
+      </div>
+      <table class="table table-sm table-borderless mb-3">
+        <tr><td class="text-muted">Donor</td><td class="fw-semibold">{{ donation.donor.name }}</td></tr>
+        <tr><td class="text-muted">Category</td><td>{{ donation.category }}</td></tr>
+        <tr><td class="text-muted">Quantity</td><td>{{ donation.quantity_kg }} kg · {{ donation.meal_portions }} portions</td></tr>
+        <tr><td class="text-muted">Allergens</td><td class="text-warning-emphasis">{{ donation.allergens }}</td></tr>
+        <tr><td class="text-muted">Pickup Location</td><td>{{ donation.pickup_location }}, {{ donation.city }}</td></tr>
+        <tr><td class="text-muted">Pickup Deadline</td><td class="{{ 'text-danger fw-bold' if donation.is_urgent else '' }}">{{ donation.pickup_deadline.strftime('%d %b %Y %H:%M') }}</td></tr>
+      </table>
+      <form method="POST" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Message to Donor (optional)</label>
+          {{ form.message(class="form-control", rows=3, placeholder="Briefly describe your organization and how you plan to use this donation...") }}
+        </div>
+        {{ form.submit(class="btn btn-success px-4 fw-bold") }}
+        <a href="{{ url_for('ngo.browse') }}" class="btn btn-outline-secondary ms-2">Cancel</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

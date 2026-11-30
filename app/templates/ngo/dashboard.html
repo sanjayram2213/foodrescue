@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}NGO Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 px-4">
+  <div class="row">
+    <!-- Sidebar -->
+    <div class="col-lg-2 mb-4">
+      <div class="sidebar-nav card border-0 shadow-sm rounded-4 p-3">
+        <div class="text-center mb-3">
+          <div class="avatar-circle bg-success text-white mx-auto mb-2">{{ current_user.name[0]|upper }}</div>
+          <div class="fw-bold small">{{ current_user.name }}</div>
+          <span class="badge bg-success-subtle text-success">NGO</span>
+          {% if not current_user.is_verified %}
+          <div class="badge bg-warning text-dark d-block mt-1">Pending Verification</div>
+          {% endif %}
+        </div>
+        <nav class="nav flex-column gap-1">
+          <a class="nav-link active" href="{{ url_for('ngo.dashboard') }}"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
+          <a class="nav-link" href="{{ url_for('ngo.browse') }}"><i class="bi bi-search me-2"></i>Browse Donations</a>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Main -->
+    <div class="col-lg-10">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h4 class="fw-bold mb-0">My Requests</h4>
+          <p class="text-muted small mb-0">Track your donation requests</p>
+        </div>
+        <a href="{{ url_for('ngo.browse') }}" class="btn btn-success"><i class="bi bi-search me-1"></i>Browse Donations</a>
+      </div>
+
+      {% if not current_user.is_verified %}
+      <div class="alert alert-warning">
+        <i class="bi bi-clock me-2"></i>
+        Your NGO account is pending admin verification. You can browse and request donations, but approval is at the donor's discretion.
+      </div>
+      {% endif %}
+
+      <!-- Stats -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+          <div class="stat-card border-0 shadow-sm rounded-4 p-3 bg-white text-center">
+            <div class="fs-2 fw-bold text-success">{{ stats.total_requests }}</div>
+            <div class="text-muted small">Total Requests</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card border-0 shadow-sm rounded-4 p-3 bg-white text-center">
+            <div class="fs-2 fw-bold text-warning">{{ stats.pending }}</div>
+            <div class="text-muted small">Pending</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card border-0 shadow-sm rounded-4 p-3 bg-white text-center">
+            <div class="fs-2 fw-bold text-primary">{{ stats.approved }}</div>
+            <div class="text-muted small">Approved</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card border-0 shadow-sm rounded-4 p-3 bg-white text-center">
+            <div class="fs-2 fw-bold text-success">{{ stats.completed }}</div>
+            <div class="text-muted small">Completed</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Requests Table -->
+      {% if my_requests %}
+      <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Food</th>
+                  <th>Donor</th>
+                  <th>Portions</th>
+                  <th>Pickup Deadline</th>
+                  <th>Requested On</th>
+                  <th>Status</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for r in my_requests %}
+                <tr>
+                  <td>
+                    <span class="fw-semibold">{{ r.donation.food_name }}</span>
+                    {% if r.donation.is_urgent %}<span class="badge bg-danger ms-1">Urgent</span>{% endif %}
+                  </td>
+                  <td class="small">{{ r.donation.donor.name }}</td>
+                  <td>{{ r.donation.meal_portions }}</td>
+                  <td class="small {{ 'text-danger' if r.donation.is_expired else '' }}">{{ r.donation.pickup_deadline.strftime('%d %b %Y %H:%M') }}</td>
+                  <td class="small text-muted">{{ r.created_at.strftime('%d %b %Y') }}</td>
+                  <td>
+                    {% set sc = {'pending':'warning','approved':'success','rejected':'danger','completed':'primary','cancelled':'secondary'} %}
+                    <span class="badge bg-{{ sc.get(r.status,'secondary') }}-subtle text-{{ sc.get(r.status,'secondary') }} border border-{{ sc.get(r.status,'secondary') }}-subtle">{{ r.status|title }}</span>
+                  </td>
+                  <td>
+                    {% if r.status == 'approved' %}
+                    <span class="text-muted small"><i class="bi bi-geo-alt me-1"></i>{{ r.donation.pickup_location }}</span>
+                    {% endif %}
+                    {% if r.status == 'pending' %}
+                    <form method="POST" action="{{ url_for('ngo.cancel_request', request_id=r.id) }}" class="d-inline">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button class="btn btn-sm btn-outline-danger">Cancel</button>
+                    </form>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <div class="text-center py-5 text-muted">
+        <i class="bi bi-inbox fs-1 d-block mb-3 text-success opacity-50"></i>
+        <h5>No requests yet</h5>
+        <p>Browse available donations and submit your first request.</p>
+        <a href="{{ url_for('ngo.browse') }}" class="btn btn-success">Browse Donations</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

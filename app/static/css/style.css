@@ -1,0 +1,93 @@
+/* ===== FoodRescue Global Styles ===== */
+
+:root {
+  --fr-green: #198754;
+  --fr-green-light: #d1e7dd;
+  --fr-bg: #f8f9fa;
+}
+
+body {
+  background-color: var(--fr-bg);
+  font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* ---- Hero ---- */
+.hero-section {
+  background: linear-gradient(135deg, #198754 0%, #157347 60%, #0f5132 100%);
+  padding: 80px 0;
+}
+
+/* ---- Stat cards ---- */
+.stat-card, .stat-pill {
+  transition: transform .15s ease;
+}
+.stat-card:hover {
+  transform: translateY(-2px);
+}
+
+/* ---- Sidebar ---- */
+.sidebar-nav .nav-link {
+  color: #495057;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 0.875rem;
+  transition: background .15s;
+}
+.sidebar-nav .nav-link:hover,
+.sidebar-nav .nav-link.active {
+  background-color: #d1e7dd;
+  color: #198754;
+  font-weight: 600;
+}
+
+/* ---- Avatar circle ---- */
+.avatar-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+/* ---- Donation cards ---- */
+.donation-card {
+  transition: transform .15s, box-shadow .15s;
+}
+.donation-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(0,0,0,.08) !important;
+}
+
+/* ---- Feature cards (landing) ---- */
+.feature-card {
+  transition: transform .15s;
+}
+.feature-card:hover {
+  transform: translateY(-4px);
+}
+
+/* ---- Tables ---- */
+.table thead th {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  font-weight: 600;
+  color: #6c757d;
+}
+
+/* ---- Footer ---- */
+.footer {
+  margin-top: auto;
+}
+
+/* ---- Responsive tweaks ---- */
+@media (max-width: 576px) {
+  .hero-section { padding: 50px 0; }
+  .hero-section h1 { font-size: 1.8rem; }
+}

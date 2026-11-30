@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}Donation Details{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <a href="{{ url_for('donor.dashboard') }}" class="btn btn-sm btn-outline-secondary mb-3"><i class="bi bi-arrow-left me-1"></i>Back</a>
+
+  <div class="row g-4">
+    <!-- Donation Info -->
+    <div class="col-lg-5">
+      <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-header bg-success text-white rounded-top-4 fw-bold">
+          <i class="bi bi-gift me-2"></i>{{ donation.food_name }}
+          {% if donation.is_urgent %}<span class="badge bg-danger ms-2">Urgent</span>{% endif %}
+        </div>
+        <div class="card-body">
+          {% set sc = {'available':'success','requested':'warning','completed':'primary','expired':'secondary','cancelled':'danger'} %}
+          <span class="badge bg-{{ sc.get(donation.status,'secondary') }}-subtle text-{{ sc.get(donation.status,'secondary') }} border border-{{ sc.get(donation.status,'secondary') }}-subtle mb-3 px-3 py-2">{{ donation.status|title }}</span>
+          <table class="table table-sm table-borderless mb-0">
+            <tr><td class="text-muted">Category</td><td class="fw-semibold">{{ donation.category }}</td></tr>
+            <tr><td class="text-muted">Quantity</td><td class="fw-semibold">{{ donation.quantity_kg }} kg</td></tr>
+            <tr><td class="text-muted">Meal Portions</td><td class="fw-semibold">{{ donation.meal_portions }}</td></tr>
+            <tr><td class="text-muted">Prepared</td><td class="fw-semibold">{{ donation.preparation_time.strftime('%d %b %Y %H:%M') }}</td></tr>
+            <tr><td class="text-muted">Pickup Deadline</td><td class="fw-semibold {{ 'text-danger' if donation.is_expired else '' }}">{{ donation.pickup_deadline.strftime('%d %b %Y %H:%M') }}</td></tr>
+            <tr><td class="text-muted">Location</td><td class="fw-semibold">{{ donation.pickup_location }}</td></tr>
+            <tr><td class="text-muted">City</td><td class="fw-semibold">{{ donation.city }}</td></tr>
+            <tr><td class="text-muted">Allergens</td><td class="fw-semibold text-warning-emphasis">{{ donation.allergens }}</td></tr>
+          </table>
+          {% if donation.description %}
+          <div class="mt-2 text-muted small border-top pt-2">{{ donation.description }}</div>
+          {% endif %}
+        </div>
+        {% if donation.status in ('available', 'requested') %}
+        <div class="card-footer bg-transparent border-0 pb-3">
+          {% if donation.status == 'requested' %}
+          <form method="POST" action="{{ url_for('donor.mark_complete', donation_id=donation.id) }}" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-success"><i class="bi bi-check2-circle me-1"></i>Mark as Completed</button>
+          </form>
+          {% endif %}
+          {% if donation.status == 'available' %}
+          <form method="POST" action="{{ url_for('donor.cancel_donation', donation_id=donation.id) }}" class="d-inline"
+                onsubmit="return confirm('Cancel this donation?')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-outline-danger">Cancel Donation</button>
+          </form>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Incoming Requests -->
+      <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-header bg-warning-subtle fw-bold rounded-top-4">
+          <i class="bi bi-inbox me-2"></i>Incoming Requests ({{ requests|length }})
+        </div>
+        <div class="card-body p-0">
+          {% if requests %}
+          <div class="list-group list-group-flush">
+            {% for r in requests %}
+            <div class="list-group-item">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <span class="fw-semibold">{{ r.ngo_user.name }}</span>
+                  <span class="badge bg-{{ 'warning' if r.status=='pending' else ('success' if r.status=='approved' else 'secondary') }}-subtle text-{{ 'warning' if r.status=='pending' else ('success' if r.status=='approved' else 'secondary') }} border ms-1">{{ r.status|title }}</span>
+                  <div class="text-muted small">{{ r.created_at.strftime('%d %b %Y') }}</div>
+                  {% if r.message %}<div class="text-muted small mt-1 fst-italic">"{{ r.message }}"</div>{% endif %}
+                </div>
+                {% if r.status == 'pending' and donation.status == 'available' %}
+                <form method="POST" action="{{ url_for('donor.approve_request', donation_id=donation.id, request_id=r.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn btn-sm btn-success">Approve</button>
+                </form>
+                {% endif %}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="text-center text-muted py-4 small">No requests yet</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- NGO Matches & History -->
+    <div class="col-lg-7">
+      {% if matches %}
+      <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-header bg-primary-subtle fw-bold rounded-top-4">
+          <i class="bi bi-cpu me-2"></i>Smart NGO Matches
+          <span class="badge bg-primary ms-2">{{ matches|length }} found</span>
+        </div>
+        <div class="card-body">
+          <p class="text-muted small mb-3">
+            <i class="bi bi-info-circle me-1"></i>
+            Scores are computed using a rule-based algorithm considering city match, NGO capacity, urgency, and reliability. No external AI model is used.
+          </p>
+          {% for m in matches[:5] %}
+          <div class="border rounded-3 p-3 mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="fw-bold">{{ m.org_name }}</span>
+              <span class="badge bg-{{ 'success' if m.score >= 70 else ('warning' if m.score >= 50 else 'secondary') }}">
+                {{ m.score }}/100 – {{ m.grade }}
+              </span>
+            </div>
+            <div class="row g-2">
+              {% for f in m.factors %}
+              <div class="col-6">
+                <div class="d-flex align-items-center gap-2">
+                  <div class="progress flex-grow-1" style="height:6px;">
+                    <div class="progress-bar bg-success" style="width:{{ (f.pts / f.max * 100)|round }}%"></div>
+                  </div>
+                  <small class="text-muted" style="min-width:70px;">{{ f.name }}: {{ f.pts }}/{{ f.max }}</small>
+                </div>
+                <div class="text-muted" style="font-size:0.72rem;">{{ f.reason }}</div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Status History -->
+      <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-header bg-light fw-bold rounded-top-4">
+          <i class="bi bi-clock-history me-2"></i>Status History
+        </div>
+        <div class="card-body p-0">
+          {% if history %}
+          <ul class="list-group list-group-flush">
+            {% for h in history %}
+            <li class="list-group-item small">
+              <span class="text-muted">{{ h.changed_at.strftime('%d %b %Y %H:%M') }}</span>
+              <span class="badge bg-secondary-subtle text-secondary ms-2">{{ h.old_status }}</span>
+              <i class="bi bi-arrow-right mx-1 text-muted"></i>
+              <span class="badge bg-success-subtle text-success">{{ h.new_status }}</span>
+              {% if h.note %}<span class="text-muted ms-1">– {{ h.note }}</span>{% endif %}
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <div class="text-muted text-center small py-3">No status changes yet</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
