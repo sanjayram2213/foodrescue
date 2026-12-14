@@ -37,10 +37,13 @@ source venv/bin/activate
 # 3. Install dependencies
 pip install -r requirements.txt
 
-# 4. Initialize the database with sample data
+# 4. Set a strong, deployment-specific session secret
+export SECRET_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')"
+
+# 5. Initialize the database with sample data
 python init_db.py
 
-# 5. Run the application
+# 6. Run the application
 python run.py
 ```
 

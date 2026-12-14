@@ -8,7 +8,11 @@ sys.path.insert(0, '.')
 
 from app import create_app
 
-app = create_app({'WTF_CSRF_ENABLED': False, 'TESTING': True})
+app = create_app({
+    'WTF_CSRF_ENABLED': False,
+    'TESTING': True,
+    'SECRET_KEY': 'smoke-test-secret',
+})
 client = app.test_client()
 
 errors = []

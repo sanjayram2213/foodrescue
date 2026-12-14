@@ -3,6 +3,7 @@ from flask_login import login_user, logout_user, login_required, current_user
 from flask_wtf import FlaskForm
 from wtforms import StringField, PasswordField, SelectField, IntegerField, SubmitField
 from wtforms.validators import DataRequired, Email, Length, EqualTo, Optional, NumberRange
+from urllib.parse import urlsplit
 from .. import db
 from ..models import User, Organization
 
@@ -92,9 +93,22 @@ def login():
             login_user(user)
             flash(f"Welcome back, {user.name}!", "success")
             next_page = request.args.get("next")
-            return redirect(next_page or _redirect_url(user.role))
+            return redirect(next_page if _is_safe_next_target(next_page) else _redirect_url(user.role))
         flash("Invalid email or password.", "danger")
     return render_template("auth/login.html", form=form)
+
+
+def _is_safe_next_target(target):
+    if not target:
+        return False
+    parsed = urlsplit(target)
+    return (
+        parsed.scheme == ""
+        and parsed.netloc == ""
+        and target.startswith("/")
+        and not target.startswith("//")
+        and "\\" not in target
+    )
 
 
 @auth_bp.route("/logout")

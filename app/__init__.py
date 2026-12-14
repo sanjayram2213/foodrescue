@@ -12,7 +12,13 @@ csrf = CSRFProtect()
 def create_app(test_config=None):
     app = Flask(__name__, instance_relative_config=True)
 
-    app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-secret-key-change-in-production")
+    secret_key = (test_config or {}).get("SECRET_KEY") or os.environ.get("SECRET_KEY")
+    if not secret_key:
+        raise RuntimeError(
+            "SECRET_KEY is required. Set a strong, deployment-specific value "
+            "before starting the application."
+        )
+    app.config["SECRET_KEY"] = secret_key
     app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get(
         "DATABASE_URL",
         "sqlite:///" + os.path.join(app.instance_path, "foodrescue.db"),
