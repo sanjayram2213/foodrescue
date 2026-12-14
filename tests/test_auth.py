@@ -18,6 +18,24 @@ class TestLogin:
         assert resp.status_code == 200
         assert b"Sign In" in resp.data
 
+    def test_login_rejects_external_next_redirect(self, client):
+        logout(client)
+        resp = client.post(
+            "/auth/login?next=https://evil.example/phishing",
+            data={"email": "donor@test.com", "password": "Donor@123"},
+        )
+        assert resp.status_code == 302
+        assert resp.headers["Location"].startswith("/donor/dashboard")
+
+    def test_login_allows_relative_next_redirect(self, client):
+        logout(client)
+        resp = client.post(
+            "/auth/login?next=/donor/add",
+            data={"email": "donor@test.com", "password": "Donor@123"},
+        )
+        assert resp.status_code == 302
+        assert resp.headers["Location"] == "/donor/add"
+
     def test_login_valid_donor(self, client):
         logout(client)
         resp = login(client, "donor@test.com", "Donor@123")
